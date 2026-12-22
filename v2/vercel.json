@@ -2,12 +2,13 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/api/lead",
-      "destination": "https://links.institutosouto.com.br/api/lead"
-    },
-    {
       "source": "/assets/:path*",
       "destination": "https://links.institutosouto.com.br/assets/:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/lead.js": {
+      "maxDuration": 30
+    }
+  }
 }
