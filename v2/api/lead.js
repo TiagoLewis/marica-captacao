@@ -2,7 +2,7 @@
 // (ManyChat + planilha), marcando a origem como ORGÂNICO.
 const DESTINO = 'https://links.institutosouto.com.br/api/lead';
 // a coluna "Página" da planilha vem do Referer; /organico identifica o lead organico
-const PAGINA = 'https://marica-captacao-v2.vercel.app/organico';
+const PAGINA = 'https://marica-captacao.institutosouto.com.br/organico';
 
 function telefone(v) {
   let d = String(v || '').replace(/\D/g, '');
