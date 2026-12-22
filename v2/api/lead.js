@@ -19,6 +19,7 @@ module.exports = async (req, res) => {
   if (!whatsapp || nome.replace(/[^A-Za-zÀ-ÿ]/g, '').length < 2) return res.status(400).json({ ok: false, erro: 'dados' });
   const src = limpa(b.utm_source, 40);
   const dados = { nome, telefone: whatsapp.slice(3), concurso: 'marica', site: '',
+    pagina: 'ORGÂNICO · https://marica-captacao-v2.vercel.app',
     utm_source: src && src.toLowerCase() !== 'organico' ? 'ORGÂNICO - ' + src : 'ORGÂNICO' };
   for (const k of ['utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) { const v = limpa(b[k], 80); if (v) dados[k] = v; }
   try {
