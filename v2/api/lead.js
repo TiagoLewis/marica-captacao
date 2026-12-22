@@ -1,10 +1,6 @@
-// Captacao GM Marica V2 (organico): grava nome + WhatsApp na planilha
-// "Leads Captação — Instituto Souto (ManyChat)", abas "Todos os leads" e "Maricá".
-// O Apps Script escolhe a aba pelo texto exato de "utm", por isso a marca ORGÂNICO vai em "pagina".
-const PLANILHA = process.env.PLANILHA_URL ||
-  'https://script.google.com/macros/s/AKfycbw6hl659vEWmGqq7zeuP-DQ5uNbJPmBi0viyDAxnyEnPH5dRv-f5wqfjsdawnF5hvR52w/exec';
-const UTM = 'MARICÁ CAPTAÇÃO';
-const PAGINA = 'ORGÂNICO · https://marica-captacao-v2.vercel.app';
+// Captacao GM Marica V2 (organico): repassa o lead para o /api/lead do projeto links
+// (ManyChat + planilha), marcando a origem como ORGÂNICO.
+const DESTINO = 'https://links.institutosouto.com.br/api/lead';
 
 function telefone(v) {
   let d = String(v || '').replace(/\D/g, '');
@@ -22,14 +18,16 @@ module.exports = async (req, res) => {
   const whatsapp = telefone(b.telefone), nome = limpa(b.nome, 60);
   if (!whatsapp || nome.replace(/[^A-Za-zÀ-ÿ]/g, '').length < 2) return res.status(400).json({ ok: false, erro: 'dados' });
   const src = limpa(b.utm_source, 40);
-  const pagina = PAGINA + (src && src !== 'organico' ? ' (' + src + ')' : '');
+  const dados = { nome, telefone: whatsapp.slice(3), concurso: 'marica', site: '',
+    utm_source: src && src.toLowerCase() !== 'organico' ? 'ORGÂNICO - ' + src : 'ORGÂNICO' };
+  for (const k of ['utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) { const v = limpa(b[k], 80); if (v) dados[k] = v; }
   try {
-    const r = await fetch(PLANILHA, { method: 'POST', body: new URLSearchParams({ nome, whatsapp, utm: UTM, pagina }), signal: AbortSignal.timeout(20000) });
-    const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (e) {}
-    if (!r.ok || !j.ok) throw new Error('planilha http ' + r.status + ' ' + t.slice(0, 200));
-    return res.status(200).json({ ok: true });
+    const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), signal: AbortSignal.timeout(25000) });
+    const t = (await r.text()).slice(0, 200);
+    console.log('lead repassado: http', r.status, t);
+    return res.status(r.ok ? 200 : 502).json({ ok: r.ok });
   } catch (e) {
     console.error('lead nao gravado:', e.message);
-    return res.status(502).json({ ok: false, erro: 'planilha' });
+    return res.status(502).json({ ok: false, erro: 'envio' });
   }
 };
