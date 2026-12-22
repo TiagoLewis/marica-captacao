@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/organico",
+      "destination": "/"
+    },
+    {
       "source": "/assets/:path*",
       "destination": "https://links.institutosouto.com.br/assets/:path*"
     }

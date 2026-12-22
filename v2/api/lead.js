@@ -1,6 +1,8 @@
 // Captacao GM Marica V2 (organico): repassa o lead para o /api/lead do projeto links
 // (ManyChat + planilha), marcando a origem como ORGÂNICO.
 const DESTINO = 'https://links.institutosouto.com.br/api/lead';
+// a coluna "Página" da planilha vem do Referer; /organico identifica o lead organico
+const PAGINA = 'https://marica-captacao-v2.vercel.app/organico';
 
 function telefone(v) {
   let d = String(v || '').replace(/\D/g, '');
@@ -19,11 +21,10 @@ module.exports = async (req, res) => {
   if (!whatsapp || nome.replace(/[^A-Za-zÀ-ÿ]/g, '').length < 2) return res.status(400).json({ ok: false, erro: 'dados' });
   const src = limpa(b.utm_source, 40);
   const dados = { nome, telefone: whatsapp.slice(3), concurso: 'marica', site: '',
-    pagina: 'ORGÂNICO · https://marica-captacao-v2.vercel.app',
     utm_source: src && src.toLowerCase() !== 'organico' ? 'ORGÂNICO - ' + src : 'ORGÂNICO' };
   for (const k of ['utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) { const v = limpa(b[k], 80); if (v) dados[k] = v; }
   try {
-    const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), signal: AbortSignal.timeout(25000) });
+    const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: PAGINA }, body: JSON.stringify(dados), signal: AbortSignal.timeout(25000) });
     const t = (await r.text()).slice(0, 200);
     console.log('lead repassado: http', r.status, t);
     return res.status(r.ok ? 200 : 502).json({ ok: r.ok });
